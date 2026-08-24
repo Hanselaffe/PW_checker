@@ -1,85 +1,52 @@
-# Password Strength Checker
-
-A web tool to check the strength of a password and verify if it has been exposed in known data leaks. The tool allows users to select between different leak-checking APIs and provide their own API keys if desired.
-
-## Table of Contents
-
-- [Description](#description)
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
-
-## Description
-
-This project is a web-based Password Strength Checker developed using Flask and Python. It allows users to input a password and check its strength. Additionally, the tool verifies if the password has been exposed in known data leaks using the Have I Been Pwned API by default. Users can also choose to use a custom API for leak checks by providing their API key.
-
-## Features
-
-- **Password Strength Check**: Analyzes the complexity of the password based on length, uppercase letters, lowercase letters, digits, and special characters.
-- **Leak Check using Have I Been Pwned API**: Checks if the password has been exposed in known data breaches.
-- **Custom Leak Check API**: Allows users to use a different leak-checking API by providing their own API key.
-
-## Prerequisites
-
-Ensure the following packages are installed on your system:
-
-- Python 3
-- Pip
-- Virtual Environment (optional but recommended)
-- Git
-
-## Installation
-
-1. **Clone the repository**:
-   ```sh
-   git clone <repository-url>
-   cd password_checker
 # PW_checker
 
-2. Create and activate a virtual environment (optional but recommended):
-    virtualenv venv
-    source venv/bin/activate
+A small Flask application for local password-quality feedback and privacy-preserving compromised-password checks.
 
-4. Install the dependencies:
-     pip install -r requirements.txt
-   
+## 2026 privacy refresh
 
-## Usage
-1. Start the Flask app:
-     python run.py
+The maintenance branch fixes the largest privacy and maintenance problems in the original prototype:
 
-2. Open your web browser and navigate to http://127.0.0.1:5000/
+- removes the custom API path that transmitted the plaintext password and API key in a URL;
+- uses only HIBP Pwned Passwords k-anonymity (first five SHA-1 characters);
+- enables HIBP response padding;
+- adds request timeouts and HTTP error handling;
+- never writes the submitted password back into the rendered page;
+- disables Flask debug mode and binds the development server to `127.0.0.1`;
+- adds `no-store`, `nosniff`, `no-referrer` and CSP response headers;
+- updates Flask and Requests dependencies;
+- adds standard-library tests for parsing, privacy headers and input handling;
+- ignores generated Python/cache/venv artifacts.
 
-3. Enter a password you want to check, select if you want to use a custom API, and provide the API key if needed.
+## Privacy model
 
-4. View the results for password strength and leak check on the page.
+For the Pwned Passwords check, the browser sends the password only to this local Flask process. The application hashes it locally with SHA-1 and sends only the first five hash characters to the HIBP range endpoint. The returned suffixes are compared locally.
 
+The SHA-1 use here is part of the HIBP k-anonymity lookup protocol; it is **not** a recommendation for password storage.
 
-## Project Structure
-password_checker/
-│
-├── app/
-│   ├── __init__.py
-│   ├── routes.py
-│   ├── static/
-│   │   └── styles.css
-│   └── templates/
-│       └── index.html
-│
-├── checker/
-│   ├── __init__.py
-│   ├── strength.py
-│   └── leak_check.py
-│
-├── tests/
-│   ├── __init__.py
-│
-├── run.py
-└── requirements.txt
+## Requirements
 
+- Python 3.10+
 
-## Contributing
-Contributions are welcome! Please create an issue before making changes and open a pull request for your changes.
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run locally:
+
+```bash
+python run.py
+```
+
+Then open `http://127.0.0.1:5000/`.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Notes
+
+The local quality score is intentionally only a heuristic. The compromised-password result is a separate signal and should be treated as more important than satisfying arbitrary character-composition rules.
